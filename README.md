@@ -16,3 +16,5 @@ LEARNINGS:
 10. Named Entity Recognition
 11. Inference
 12. Confidence Scores
+13. Parameter-Efficient Fine-Tuning (PEFT)
+14. LoRA (Low-Rank Adaptation)
