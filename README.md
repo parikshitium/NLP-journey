@@ -18,3 +18,4 @@ LEARNINGS:
 12. Confidence Scores
 13. Parameter-Efficient Fine-Tuning (PEFT)
 14. LoRA (Low-Rank Adaptation)
+15. Quantized Low-Rank Adaptation (QLoRA)

@@ -1,5 +1,5 @@
 import torch
-from transformers import AutoTokenizer, AutoModelForCausalLM, BitsAndBytesConfig
+from transformers import AutoTokenizer, AutoModelForCausalLM, BitsAndBytesConfig, TrainingArguments, Trainer
 from peft import prepare_model_for_kbit_training, LoraConfig, get_peft_model
 from datasets import load_dataset
 
@@ -71,5 +71,39 @@ def tokenize_data(example):
 train_token = train_dtset.map(tokenize_data)
 test_token = test_dtset.map(tokenize_data)
 
-print(tokenizer.pad_token)
-print(tokenizer.pad_token_id)
+
+train_token = train_token.select_columns(['input_ids','attention_mask'])
+test_token = test_token.select_columns(['input_ids','attention_mask'])
+
+def collator(features):
+    batch = tokenizer.pad(features,return_tensors='pt')
+    labels = batch['input_ids'].clone()
+    labels[batch['attention_mask'] == 0] = -100
+    batch['labels'] = labels
+    return batch
+
+train_args = TrainingArguments(
+    output_dir='./qlora/results',
+    num_train_epochs=4,
+    per_device_train_batch_size=2,
+    gradient_accumulation_steps=4,
+    learning_rate=2e-4,
+    fp16=True,
+    logging_steps=10,
+    eval_strategy='epoch',
+    save_strategy='epoch',
+    report_to='none',
+    load_best_model_at_end=True
+)
+trainer = Trainer(
+    model=lora_model,
+    args=train_args,
+    train_dataset=train_token,
+    eval_dataset=test_token,
+    data_collator=collator,
+    processing_class=tokenizer
+)
+
+trainer.train(resume_from_checkpoint=True)
+lora_model.save_pretrained('./smollm2-qlora-adapter')
+tokenizer.save_pretrained('./smollm2-qlora-adapter')
