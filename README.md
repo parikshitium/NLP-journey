@@ -19,3 +19,4 @@ LEARNINGS:
 13. Parameter-Efficient Fine-Tuning (PEFT)
 14. LoRA (Low-Rank Adaptation)
 15. Quantized Low-Rank Adaptation (QLoRA)
+16. LangChain (Prompt Templates, LCEL, Chains, Output Parsers, Streaming)

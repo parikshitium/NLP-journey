@@ -8,3 +8,5 @@ semantic/semantic_index.pt
 banking_classifier/classifier.pt
 venv/
 .vscode/
+.env
+.env.*
